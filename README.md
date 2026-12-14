@@ -228,10 +228,9 @@ Possible future enhancements (not currently implemented):
 
 ## Author & Project Information
 
-- **Author:** `<Your Name>`
-- **GitHub:** `<https://github.com/your-username>`
+- **Author:** `Vinayak Dombarakoppa`
+- **GitHub:** `https://github.com/vinayak7-hub`
 - **Course / Context:** `<Operating Systems Laboratory>`
-- **Date:** `<YYYY-MM-DD>`
 
 ---
 
