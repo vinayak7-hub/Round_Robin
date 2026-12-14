@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor and IDE directories
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+tmp/
+temp/
+*.tmp
+
+# Browser automation / QA temporary profiles
+chrome-qa-profile/
+.playwright/
+
+# Local environment files
+.env
+.env.local
+.env.*.local

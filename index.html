@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Round Robin CPU Scheduling Simulator</title>
+  <link rel="icon" type="image/svg+xml" href="assets/rr-scheduler-icon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Persistent Top Horizontal Navigation Bar -->
+    <header class="top-navbar">
+      <div class="navbar-inner">
+        <div class="navbar-brand">
+          <img class="brand-logo-img" src="assets/rr-scheduler-icon.svg" alt="Round Robin Scheduler icon" width="36" height="36">
+          <div class="brand-text">
+            <span class="brand-title">Round Robin Scheduler</span>
+            <span class="brand-subtitle">CPU Scheduling Laboratory</span>
+          </div>
+        </div>
+
+        <div class="navbar-right">
+          <nav class="top-nav" aria-label="Main navigation">
+            <button type="button" class="nav-tab is-active" data-nav-target="home" aria-current="page">Home</button>
+            <button type="button" class="nav-tab" data-nav-target="introduction">Introduction</button>
+            <button type="button" class="nav-tab" data-nav-target="simulator">Simulator</button>
+            <button type="button" class="nav-tab" data-nav-target="analysis">Analysis</button>
+          </nav>
+
+          <span class="status-badge is-ready" id="system-status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            System Ready
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Single-Screen View Container -->
+    <main class="main-views">
+      <!-- ================================================================
+           PAGE 1: HOME
+           ================================================================ -->
+      <section class="app-view view-home" id="view-home" data-view="home" aria-labelledby="home-hero-title">
+        <div class="home-layout">
+          <div class="home-hero-copy">
+            <span class="hero-eyebrow">Operating Systems Interactive Laboratory</span>
+            <h1 id="home-hero-title" class="hero-title">ROUND ROBIN<br>CPU SCHEDULING</h1>
+            <p class="hero-subtitle">Understand. Visualize. Analyze.</p>
+            <p class="hero-description">
+              Explore how an operating system distributes CPU time among competing processes using the Round Robin scheduling algorithm.
+              Experiment with time quantum values, observe FIFO queue rotation, and understand scheduling performance through interactive visualizations.
+            </p>
+
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="home-explore-btn">
+                Explore Simulator
+              </button>
+              <button type="button" class="btn btn-secondary btn-lg" id="home-learn-btn">
+                Learn the Algorithm
+              </button>
+            </div>
+          </div>
+
+          <!-- Native SVG Visual Representation of Round Robin Scheduling -->
+          <div class="home-visual-panel panel">
+            <div class="panel-header">
+              <div>
+                <h2>Round Robin Scheduling Cycle</h2>
+                <p class="panel-description">Preemptive time-sharing flow with FIFO queue rotation</p>
+              </div>
+              <span class="badge-accent">Quantum Q</span>
+            </div>
+
+            <svg class="rr-diagram-svg" viewBox="0 0 480 340" role="img" aria-label="Diagram showing processes entering the FIFO Ready Queue, executing on the CPU for up to Time Quantum Q, returning to the Ready Queue if preempted, or moving to Completed when finished.">
+              <defs>
+                <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b66d7b"></path>
+                </marker>
+                <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#66575c"></path>
+                </marker>
+                <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"></path>
+                </marker>
+                <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"></path>
+                </marker>
+              </defs>
+
+              <!-- Arriving Processes -->
+              <rect x="20" y="34" width="128" height="58" rx="8" fill="#fbf7f6" stroke="#d3bebd" stroke-width="1.5"></rect>
+              <text x="84" y="59" text-anchor="middle" fill="#31292c" font-size="12" font-weight="600">Arriving Processes</text>
+              <text x="84" y="77" text-anchor="middle" fill="#66575c" font-size="10.5" font-family="ui-monospace, monospace">P1, P2, P3 ...</text>
+
+              <!-- Arrow: Arriving -> Ready Queue -->
+              <line x1="148" y1="63" x2="188" y2="63" stroke="#66575c" stroke-width="1.75" marker-end="url(#arrow-slate)"></line>
+
+              <!-- FIFO Ready Queue -->
+              <rect x="194" y="24" width="264" height="78" rx="8" fill="#f9ecee" stroke="#dda5ac" stroke-width="1.5"></rect>
+              <text x="326" y="45" text-anchor="middle" fill="#49363c" font-size="12" font-weight="700">FIFO Ready Queue</text>
+              <rect x="212" y="56" width="52" height="30" rx="5" fill="#ffffff" stroke="#dda5ac" stroke-width="1.25"></rect>
+              <text x="238" y="75" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="700" font-family="ui-monospace, monospace">P3</text>
+              <rect x="276" y="56" width="52" height="30" rx="5" fill="#ffffff" stroke="#dda5ac" stroke-width="1.25"></rect>
+              <text x="302" y="75" text-anchor="middle" fill="#49363c" font-size="11" font-weight="700" font-family="ui-monospace, monospace">P2</text>
+              <rect x="340" y="56" width="52" height="30" rx="5" fill="#ffffff" stroke="#dda5ac" stroke-width="1.25"></rect>
+              <text x="366" y="75" text-anchor="middle" fill="#b66d7b" font-size="11" font-weight="700" font-family="ui-monospace, monospace">P1</text>
+              <text x="424" y="75" text-anchor="middle" fill="#49363c" font-size="10" font-weight="600">Head</text>
+
+              <!-- Arrow: Ready Queue Head -> CPU -->
+              <path d="M 416 102 L 416 150 L 320 150" fill="none" stroke="#b66d7b" stroke-width="1.75" marker-end="url(#arrow-blue)"></path>
+              <text x="406" y="133" text-anchor="end" fill="#49363c" font-size="10.5" font-weight="600">Dispatch</text>
+
+              <!-- Active CPU -->
+              <rect x="148" y="122" width="166" height="72" rx="10" fill="#b66d7b"></rect>
+              <text x="231" y="148" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">CPU Execution</text>
+              <text x="231" y="167" text-anchor="middle" fill="#fdf9f9" font-size="11" font-family="ui-monospace, monospace">Run up to Quantum Q</text>
+              <text x="231" y="183" text-anchor="middle" fill="#f9ecee" font-size="10">1 tick per step</text>
+
+              <!-- Preemption Loop back to Ready Queue -->
+              <path d="M 148 158 L 80 158 L 80 232 L 238 232 L 238 106" fill="none" stroke="#b45309" stroke-width="1.75" stroke-dasharray="5 3" marker-end="url(#arrow-amber)"></path>
+              <rect x="30" y="184" width="144" height="36" rx="6" fill="#fffbeb" stroke="#fde68a" stroke-width="1.25"></rect>
+              <text x="102" y="200" text-anchor="middle" fill="#b45309" font-size="10.5" font-weight="700">Quantum Expired</text>
+              <text x="102" y="213" text-anchor="middle" fill="#92400e" font-size="9.5">Requeue to tail (Rem &gt; 0)</text>
+
+              <!-- Arrow: CPU -> Completed -->
+              <path d="M 284 194 L 284 256" fill="none" stroke="#15803d" stroke-width="1.75" marker-end="url(#arrow-green)"></path>
+              <text x="294" y="232" fill="#15803d" font-size="10.5" font-weight="600">Burst = 0</text>
+
+              <!-- Completed -->
+              <rect x="196" y="262" width="196" height="58" rx="8" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"></rect>
+              <text x="294" y="286" text-anchor="middle" fill="#15803d" font-size="12" font-weight="700">Completed Processes</text>
+              <text x="294" y="305" text-anchor="middle" fill="#166534" font-size="10.5" font-family="ui-monospace, monospace">Compute CT, TAT, WT, RT</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Feature Bento Grid -->
+        <section class="feature-bento-grid" aria-label="Platform capabilities">
+          <article class="feature-card">
+            <div class="feature-icon-box" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+            </div>
+            <h2>Learn the Algorithm</h2>
+            <p>Understand Round Robin scheduling through clear explanations, formulas, and worked examples.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon-box" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15 14"></polyline>
+              </svg>
+            </div>
+            <h2>Explore Scheduling Concepts</h2>
+            <p>Learn about FIFO ready queues, time quantum slicing, preemption, and context switching.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon-box" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+            </div>
+            <h2>Simulate CPU Scheduling</h2>
+            <p>Configure custom workloads and observe process execution, queues, and Gantt timelines step by step.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon-box" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+            </div>
+            <h2>Analyze Performance</h2>
+            <p>Compare quantum values from Q = 1 to FCFS Equivalent using metrics and interactive SVG charts.</p>
+          </article>
+        </section>
+
+        <!-- How It Works 4-Step Timeline -->
+        <section class="how-it-works-panel" aria-labelledby="how-it-works-title">
+          <div class="how-it-works-header">
+            <h2 id="how-it-works-title">How It Works</h2>
+            <span>Four-step laboratory workflow</span>
+          </div>
+          <div class="how-steps-grid">
+            <div class="how-step">
+              <span class="how-step-num">01</span>
+              <div>
+                <h3>Configure Processes</h3>
+                <p>Choose a sample preset or enter custom Process IDs, arrival times, and CPU burst lengths.</p>
+              </div>
+            </div>
+            <div class="how-step">
+              <span class="how-step-num">02</span>
+              <div>
+                <h3>Select Time Quantum</h3>
+                <p>Set the fixed time slice Q to control how long each process runs before preemption.</p>
+              </div>
+            </div>
+            <div class="how-step">
+              <span class="how-step-num">03</span>
+              <div>
+                <h3>Execute Round Robin</h3>
+                <p>Step through deterministic snapshots, live Ready Queue rotation, and the execution console.</p>
+              </div>
+            </div>
+            <div class="how-step">
+              <span class="how-step-num">04</span>
+              <div>
+                <h3>Analyze Results</h3>
+                <p>Inspect per-process metrics, Gantt intervals, and multi-quantum sensitivity charts.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================================================================
+           PAGE 2: INTRODUCTION (Complete Learning Section: Theory + Example)
+           ================================================================ -->
+      <section class="app-view view-introduction" id="view-introduction" data-view="introduction" aria-labelledby="intro-page-title" hidden>
+        <header class="view-header">
+          <div>
+            <h1 id="intro-page-title">Understanding Round Robin CPU Scheduling</h1>
+            <p class="view-subtitle">Learn how preemptive time-sharing scheduling works, how processes move through the ready queue, and how scheduling performance is measured.</p>
+          </div>
+        </header>
+
+        <nav class="intro-toc-bar" aria-label="Introduction sections">
+          <a class="intro-toc-link" href="#intro-fundamentals">Fundamentals</a>
+          <a class="intro-toc-link" href="#intro-rr">Round Robin</a>
+          <a class="intro-toc-link" href="#intro-concepts">Key Concepts</a>
+          <a class="intro-toc-link" href="#intro-formulas">Metrics &amp; Formulas</a>
+          <a class="intro-toc-link" href="#intro-pros-cons">Trade-offs</a>
+          <a class="intro-toc-link" href="#intro-example">Worked Example</a>
+        </nav>
+
+        <div class="intro-learning-grid">
+          <!-- A. CPU Scheduling Fundamentals -->
+          <article class="panel intro-section-card" id="intro-fundamentals" aria-labelledby="intro-sec-a-title">
+            <div class="panel-header">
+              <div>
+                <h2 id="intro-sec-a-title">A. CPU Scheduling Fundamentals</h2>
+                <p class="panel-description">Processes, scheduler role, and preemptive vs. non-preemptive control</p>
+              </div>
+              <span class="badge-muted">Fundamentals</span>
+            </div>
+            <div class="intro-prose">
+              <p><strong>What is a process?</strong> A process is an active program in execution, including its code, current state, and required CPU execution time (burst time).</p>
+              <p><strong>What is CPU scheduling &amp; why is it necessary?</strong> Modern systems hold multiple runnable processes in memory while a single CPU core executes one instruction stream at a time. CPU scheduling decides which ready process runs next so the processor stays busy, interactive tasks respond quickly, and no job starves.</p>
+              <p><strong>Role of the CPU scheduler:</strong> The scheduler selects the next process from the Ready Queue and coordinates dispatcher context switches.</p>
+              <p><strong>Preemptive vs. Non-Preemptive:</strong> In <em>non-preemptive</em> scheduling (such as FCFS), a process keeps the CPU until it finishes or blocks. In <em>preemptive</em> scheduling (such as Round Robin), the OS can interrupt a running process when its time slice expires so another ready process can run.</p>
+            </div>
+          </article>
+
+          <!-- B. Round Robin Scheduling -->
+          <article class="panel intro-section-card" id="intro-rr" aria-labelledby="intro-sec-b-title">
+            <div class="panel-header">
+              <div>
+                <h2 id="intro-sec-b-title">B. Round Robin Scheduling</h2>
+                <p class="panel-description">Preemptive cyclic time-sharing with a FIFO Ready Queue</p>
+              </div>
+              <span class="badge-accent">Preemptive FIFO</span>
+            </div>
+            <div class="intro-prose">
+              <p><strong>Definition &amp; Principle:</strong> Round Robin (RR) is a preemptive CPU scheduling algorithm designed for time-sharing systems. Every ready process sits in a First-In, First-Out (FIFO) Ready Queue and receives at most one fixed <strong>Time Quantum (Q)</strong> per turn.</p>
+              <ol class="rr-steps-list">
+                <li>Processes enter the FIFO Ready Queue according to their arrival time.</li>
+                <li>The CPU dispatches the process at the head of the Ready Queue.</li>
+                <li>The running process executes for up to Time Quantum <code>Q</code>.</li>
+                <li>If it completes before <code>Q</code> expires, it moves to Completed.</li>
+                <li>If burst time remains when <code>Q</code> expires, newly arrived processes at that tick enqueue first, and the preempted process returns to the tail.</li>
+              </ol>
+              <p><strong>Real-World Use:</strong> Desktop multitasking, interactive OS schedulers, and time-shared servers where bounded response time matters.</p>
+            </div>
+
+            <svg class="rr-slice-svg" viewBox="0 0 460 88" role="img" aria-label="Illustration of Round Robin time slicing with Quantum Q=2 across P1, P2, and P3">
+              <text x="8" y="18" fill="#49363c" font-size="10.5" font-weight="600">Example Time Slices (Q = 2 ms):</text>
+              <rect x="8" y="28" width="90" height="32" rx="5" fill="#b66d7b"></rect>
+              <text x="53" y="48" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" font-family="ui-monospace, monospace">P1 (2 ms)</text>
+              <rect x="102" y="28" width="90" height="32" rx="5" fill="#49363c"></rect>
+              <text x="147" y="48" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" font-family="ui-monospace, monospace">P2 (2 ms)</text>
+              <rect x="196" y="28" width="76" height="32" rx="5" fill="#0f766e"></rect>
+              <text x="234" y="48" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" font-family="ui-monospace, monospace">P3 (Done)</text>
+              <rect x="276" y="28" width="90" height="32" rx="5" fill="#b66d7b"></rect>
+              <text x="321" y="48" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" font-family="ui-monospace, monospace">P1 (2 ms)</text>
+              <rect x="370" y="28" width="82" height="32" rx="5" fill="#49363c" opacity="0.88"></rect>
+              <text x="411" y="48" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" font-family="ui-monospace, monospace">P2 (...)</text>
+              <text x="8" y="77" fill="#66575c" font-size="10" font-family="ui-monospace, monospace">0</text>
+              <text x="98" y="77" fill="#66575c" font-size="10" font-family="ui-monospace, monospace">2</text>
+              <text x="192" y="77" fill="#66575c" font-size="10" font-family="ui-monospace, monospace">4</text>
+              <text x="272" y="77" fill="#66575c" font-size="10" font-family="ui-monospace, monospace">6</text>
+              <text x="366" y="77" fill="#66575c" font-size="10" font-family="ui-monospace, monospace">8</text>
+              <text x="444" y="77" fill="#66575c" font-size="10" font-family="ui-monospace, monospace">...</text>
+            </svg>
+          </article>
+        </div>
+
+        <!-- C. Important Concepts (8 Concepts) -->
+        <section class="panel" id="intro-concepts" aria-labelledby="intro-sec-c-title">
+          <div class="panel-header">
+            <div>
+              <h2 id="intro-sec-c-title">C. Important Scheduling Concepts</h2>
+              <p class="panel-description">Core definitions, mechanisms, and practical examples</p>
+            </div>
+            <span class="badge-muted">8 Key Terms</span>
+          </div>
+
+          <div class="concepts-compact-grid">
+            <article class="concept-card">
+              <h3>1. Ready Queue</h3>
+              <p><strong>Definition:</strong> FIFO queue holding arrived processes waiting for CPU time.</p>
+              <p>Processes are dispatched from the head and added at the tail. <em>Example:</em> If <code>[P2, P3]</code> is waiting, <code>P2</code> runs next and preempted <code>P1</code> joins after <code>P3</code>.</p>
+            </article>
+
+            <article class="concept-card">
+              <h3>2. Time Quantum (Q)</h3>
+              <p><strong>Definition:</strong> Fixed maximum CPU slice granted per dispatch.</p>
+              <p>Controls fairness vs. switching overhead. <em>Example:</em> With <code>Q = 2 ms</code>, a 5 ms job needs three slices (<code>2 + 2 + 1</code>).</p>
+            </article>
+
+            <article class="concept-card">
+              <h3>3. Preemption</h3>
+              <p><strong>Definition:</strong> Interrupting a running process before completion when Q expires.</p>
+              <p>Returns the incomplete process to the Ready Queue. <em>Example:</em> <code>P1</code> (BT=5, Q=2) is preempted at <code>t=2</code> with 3 ms left.</p>
+            </article>
+
+            <article class="concept-card">
+              <h3>4. Context Switching</h3>
+              <p><strong>Definition:</strong> Saving the outgoing process state and loading the next process.</p>
+              <p>Counted when the CPU changes from one process to a different process. <em>Example:</em> <code>P1 &rarr; P2</code> at <code>t=2</code> counts as 1 switch.</p>
+            </article>
+
+            <article class="concept-card">
+              <h3>5. CPU Burst Time (BT)</h3>
+              <p><strong>Definition:</strong> Total CPU time a process needs to finish execution.</p>
+              <p>Determines how many quanta a job requires. <em>Example:</em> A process with <code>BT = 4 ms</code> and <code>Q = 2 ms</code> completes in 2 turns.</p>
+            </article>
+
+            <article class="concept-card">
+              <h3>6. Arrival Time (AT)</h3>
+              <p><strong>Definition:</strong> Simulation timestamp when a process enters the Ready Queue.</p>
+              <p>Simultaneous arrivals at time <em>T</em> enter before a process preempted at <em>T</em>. <em>Example:</em> <code>P2 (AT=2)</code> queues ahead of <code>P1</code> preempted at <code>t=2</code>.</p>
+            </article>
+
+            <article class="concept-card">
+              <h3>7. Gantt Chart</h3>
+              <p><strong>Definition:</strong> Horizontal timeline showing CPU intervals per process and idle gaps.</p>
+              <p>Visualizes execution order and preemption boundaries. <em>Example:</em> <code>[P1:0&ndash;2] [P2:2&ndash;4] [IDLE:4&ndash;6]</code>.</p>
+            </article>
+
+            <article class="concept-card">
+              <h3>8. CPU Idle Time</h3>
+              <p><strong>Definition:</strong> Intervals where Ready Queue is empty while unarrived jobs remain.</p>
+              <p>Lowers CPU utilization when arrivals have gaps. <em>Example:</em> If <code>P1</code> ends at <code>t=3</code> and <code>P2</code> arrives at <code>t=7</code>, CPU is idle for 4 ms.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- D. Performance Metrics & Formulas + E. Advantages & Disadvantages -->
+        <div class="intro-learning-grid">
+          <section class="panel" id="intro-formulas" aria-labelledby="intro-sec-d-title">
+            <div class="panel-header">
+              <div>
+                <h2 id="intro-sec-d-title">D. Performance Metrics &amp; Formulas</h2>
+                <p class="panel-description">Mathematical definitions used by the simulator</p>
+              </div>
+              <span class="badge-muted">10 Metrics</span>
+            </div>
+
+            <div class="formulas-grid">
+              <div class="formula-item"><code>CT</code><span><strong>Completion Time:</strong> Timestamp when a process finishes execution.</span></div>
+              <div class="formula-item"><code>TAT = CT &minus; AT</code><span><strong>Turnaround Time:</strong> Total time from arrival to completion.</span></div>
+              <div class="formula-item"><code>WT = TAT &minus; BT</code><span><strong>Waiting Time:</strong> Time spent waiting in the Ready Queue.</span></div>
+              <div class="formula-item"><code>RT = First Dispatch &minus; AT</code><span><strong>Response Time:</strong> Delay from arrival to first CPU turn.</span></div>
+              <div class="formula-item"><code>Avg WT = &Sigma;WT / n</code><span><strong>Average Waiting Time:</strong> Mean queue wait across all <em>n</em> jobs.</span></div>
+              <div class="formula-item"><code>Avg TAT = &Sigma;TAT / n</code><span><strong>Average Turnaround Time:</strong> Mean total time in system.</span></div>
+              <div class="formula-item"><code>Avg RT = &Sigma;RT / n</code><span><strong>Average Response Time:</strong> Mean initial responsiveness delay.</span></div>
+              <div class="formula-item"><code>Util = (Busy / Total) &times; 100%</code><span><strong>CPU Utilization:</strong> Percentage of time CPU is actively working.</span></div>
+              <div class="formula-item"><code>Throughput = n / Total</code><span><strong>Throughput:</strong> Completed processes per unit of elapsed time.</span></div>
+              <div class="formula-item"><code>CS = Process Switches</code><span><strong>Context Switches:</strong> Switches between different processes (excludes initial/post-idle).</span></div>
+            </div>
+          </section>
+
+          <section class="panel" id="intro-pros-cons" aria-labelledby="intro-sec-e-title">
+            <div class="panel-header">
+              <div>
+                <h2 id="intro-sec-e-title">E. Advantages &amp; Disadvantages</h2>
+                <p class="panel-description">Trade-offs of Round Robin quantum selection</p>
+              </div>
+              <span class="badge-accent">Trade-offs</span>
+            </div>
+
+            <div class="pros-cons-grid">
+              <div class="pros-box">
+                <h3>Advantages</h3>
+                <ul>
+                  <li><strong>Fair CPU Allocation:</strong> Every ready process receives an equal maximum time slice in turn.</li>
+                  <li><strong>High Responsiveness:</strong> Short and interactive processes get fast initial CPU access.</li>
+                  <li><strong>Starvation Avoidance:</strong> Under normal finite-burst assumptions, no ready process waits indefinitely.</li>
+                </ul>
+              </div>
+              <div class="cons-box">
+                <h3>Disadvantages</h3>
+                <ul>
+                  <li><strong>Very Small Quantum:</strong> Causes excessive preemptions and context-switching overhead.</li>
+                  <li><strong>Very Large Quantum:</strong> Delays response time and degenerates into FCFS behavior.</li>
+                  <li><strong>Quantum Sensitivity:</strong> Average waiting and turnaround times depend heavily on choosing Q well for the workload.</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- F. Worked Numerical Example -->
+        <section class="panel" id="intro-example" aria-labelledby="intro-sec-f-title">
+          <div class="panel-header">
+            <div>
+              <h2 id="intro-sec-f-title">F. Worked Numerical Example (Standard Dataset, Q = 2 ms)</h2>
+              <p class="panel-description">Complete step-by-step calculation matching the Simulator&rsquo;s Standard preset</p>
+            </div>
+            <span class="badge-accent">Q = 2 ms</span>
+          </div>
+
+          <div class="worked-example-grid">
+            <div>
+              <h3 class="worked-subheading">1. Input Workload &amp; Scheduling Sequence</h3>
+              <p class="worked-note">
+                At <code>t=0</code>, Ready Queue is <code>[P1, P2, P3]</code>. Sequence:
+                <code>P1 (0&ndash;2)</code> &rarr; <code>P2 (2&ndash;4)</code> &rarr; <code>P3 (4&ndash;6, done)</code> &rarr; <code>P1 (6&ndash;8)</code> &rarr; <code>P2 (8&ndash;10, done)</code> &rarr; <code>P1 (10&ndash;11, done)</code>.
+              </p>
+
+              <div class="worked-gantt" aria-label="Worked example Gantt chart">
+                <div class="gantt-track">
+                  <div class="gantt-block block-p1" style="flex:2"><span class="block-pid">P1</span><span class="block-span">0&ndash;2</span></div>
+                  <div class="gantt-block block-p2" style="flex:2"><span class="block-pid">P2</span><span class="block-span">2&ndash;4</span></div>
+                  <div class="gantt-block block-p3" style="flex:2"><span class="block-pid">P3</span><span class="block-span">4&ndash;6</span></div>
+                  <div class="gantt-block block-p1" style="flex:2"><span class="block-pid">P1</span><span class="block-span">6&ndash;8</span></div>
+                  <div class="gantt-block block-p2" style="flex:2"><span class="block-pid">P2</span><span class="block-span">8&ndash;10</span></div>
+                  <div class="gantt-block block-p1" style="flex:1"><span class="block-pid">P1</span><span class="block-span">10&ndash;11</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="worked-subheading">2. Final Process Results &amp; Averages</h3>
+              <div class="table-wrapper">
+                <table class="data-table" aria-label="Worked example results">
+                  <thead>
+                    <tr>
+                      <th scope="col">PID</th>
+                      <th scope="col">AT</th>
+                      <th scope="col">BT</th>
+                      <th scope="col">CT</th>
+                      <th scope="col">TAT = CT&minus;AT</th>
+                      <th scope="col">WT = TAT&minus;BT</th>
+                      <th scope="col">RT</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>P1</strong></td><td>0</td><td>5</td><td>11</td><td>11 &minus; 0 = 11</td><td>11 &minus; 5 = 6</td><td>0</td></tr>
+                    <tr><td><strong>P2</strong></td><td>0</td><td>4</td><td>10</td><td>10 &minus; 0 = 10</td><td>10 &minus; 4 = 6</td><td>2</td></tr>
+                    <tr><td><strong>P3</strong></td><td>0</td><td>2</td><td>6</td><td>6 &minus; 0 = 6</td><td>6 &minus; 2 = 4</td><td>4</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="worked-summary">
+                <strong>Avg WT</strong> = (6 + 6 + 4) / 3 = <strong>5.33 ms</strong> &middot;
+                <strong>Avg TAT</strong> = (11 + 10 + 6) / 3 = <strong>9.00 ms</strong> &middot;
+                <strong>Avg RT</strong> = (0 + 2 + 4) / 3 = <strong>2.00 ms</strong> &middot;
+                <strong>Context Switches</strong> = <strong>5</strong>
+              </p>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================================================================
+           PAGE 4: SIMULATOR (Reorganized Compact Layout)
+           ================================================================ -->
+      <section class="app-view" id="view-simulator" data-view="simulator" aria-labelledby="simulator-page-title" hidden>
+        <header class="view-header">
+          <div>
+            <h1 id="simulator-page-title">Round Robin Simulator</h1>
+            <p class="view-subtitle">Configure workloads, run simulations, and inspect synchronized playback, Gantt timelines, and metrics.</p>
+          </div>
+          <div class="status-indicator status-ready" id="sim-status-pill" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-text">System Ready</span>
+          </div>
+        </header>
+
+        <!-- 1. Process Configuration + Integrated Execution & Playback Controls -->
+        <section class="panel config-panel" id="config-panel" aria-labelledby="config-heading">
+          <div class="panel-header config-panel-header">
+            <div>
+              <h2 id="config-heading">1. Process Configuration &amp; Controls</h2>
+              <p class="panel-description">Select a preset or edit processes, then run and control step-by-step playback.</p>
+            </div>
+            <span class="badge-muted">3 Processes</span>
+          </div>
+
+          <div class="config-top-grid">
+            <div class="config-inputs-column">
+              <div class="config-controls-row">
+                <div class="field-group">
+                  <label for="preset-select">Sample Preset</label>
+                  <select id="preset-select" name="preset">
+                    <option value="standard" selected>Standard (Q=2)</option>
+                    <option value="staggered">Staggered (Q=2)</option>
+                    <option value="cpu-idle">CPU Idle (Q=2)</option>
+                    <option value="small-quantum">Small Quantum (Q=1)</option>
+                    <option value="custom">Custom Workload</option>
+                  </select>
+                </div>
+
+                <div class="field-group field-quantum">
+                  <label for="time-quantum">Time Quantum (Q)</label>
+                  <div class="input-with-unit">
+                    <input type="number" id="time-quantum" name="quantum" min="1" max="50" value="2">
+                    <span class="input-unit">ms</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sample Case Explanation -->
+              <aside class="preset-explanation-box" id="preset-explanation" aria-live="polite">
+                <strong class="preset-explanation-title" id="preset-explanation-title">Standard Case</strong>
+                <p class="preset-explanation-text" id="preset-explanation-text"></p>
+              </aside>
+
+              <div id="config-validation-message" role="alert" hidden></div>
+            </div>
+
+            <div class="config-table-column">
+              <div class="table-wrapper config-table-wrapper">
+                <table class="data-table config-table" aria-label="Process workload configuration">
+                  <thead>
+                    <tr>
+                      <th scope="col">Process ID</th>
+                      <th scope="col">Arrival Time</th>
+                      <th scope="col">Burst Time</th>
+                      <th scope="col" class="col-action">Remove</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Unified Simulation & Playback Controls Bar -->
+          <div class="config-unified-toolbar" id="playback-controls">
+            <div class="toolbar-left-actions">
+              <button type="button" class="btn btn-secondary" id="add-process-btn">
+                + Add Process
+              </button>
+              <button type="button" class="btn btn-ghost" id="reset-btn">
+                Reset
+              </button>
+              <button type="button" class="btn btn-primary" id="run-simulation-btn">
+                Run Simulation
+              </button>
+            </div>
+
+            <div class="toolbar-playback-group">
+              <div class="sim-time-inline" aria-live="polite">
+                <span class="time-label">Time:</span>
+                <span class="time-value">00 <span class="time-total">/ 0 ms</span></span>
+              </div>
+
+              <div class="playback-buttons" role="group" aria-label="Simulation playback controls">
+                <button type="button" class="btn btn-control" id="btn-play" title="Play simulation">Play</button>
+                <button type="button" class="btn btn-control" id="btn-pause" title="Pause simulation">Pause</button>
+                <button type="button" class="btn btn-control" id="btn-prev-step" title="Previous step">Previous</button>
+                <button type="button" class="btn btn-control" id="btn-next-step" title="Next step">Next</button>
+                <button type="button" class="btn btn-control" id="btn-restart" title="Restart simulation">Restart</button>
+              </div>
+
+              <div class="playback-speed">
+                <label for="playback-speed-select">Speed</label>
+                <select id="playback-speed-select" name="playbackSpeed">
+                  <option value="0.5">0.5x</option>
+                  <option value="1" selected>1x</option>
+                  <option value="2">2x</option>
+                  <option value="4">4x</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Live Execution Arena + Gantt Chart (Side-by-side on desktop) -->
+        <div class="sim-arena-gantt-grid">
+          <section class="panel arena-panel" id="execution-arena" aria-labelledby="arena-heading">
+            <div class="panel-header">
+              <div>
+                <h2 id="arena-heading">2. Live Execution Arena</h2>
+                <p class="panel-description">Queues and CPU state at the current playback tick.</p>
+              </div>
+              <span class="badge-accent">Snapshot @ t = 0 ms</span>
+            </div>
+
+            <div class="arena-grid arena-grid-compact">
+              <div class="arena-lane lane-not-arrived" aria-labelledby="lane-not-arrived-title">
+                <div class="lane-header">
+                  <h3 id="lane-not-arrived-title">Not Arrived</h3>
+                  <span class="lane-count">0</span>
+                </div>
+                <div class="lane-cards"></div>
+              </div>
+
+              <div class="arena-lane lane-ready" aria-labelledby="lane-ready-title">
+                <div class="lane-header">
+                  <h3 id="lane-ready-title">Ready Queue</h3>
+                  <span class="lane-count">0</span>
+                </div>
+                <div class="lane-cards"></div>
+              </div>
+
+              <div class="arena-lane lane-cpu" aria-labelledby="lane-cpu-title">
+                <div class="lane-header">
+                  <h3 id="lane-cpu-title">Active CPU</h3>
+                  <span class="lane-count badge-running">Idle</span>
+                </div>
+                <div class="lane-cards"></div>
+              </div>
+
+              <div class="arena-lane lane-completed" aria-labelledby="lane-completed-title">
+                <div class="lane-header">
+                  <h3 id="lane-completed-title">Completed</h3>
+                  <span class="lane-count">0</span>
+                </div>
+                <div class="lane-cards"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel gantt-panel" id="gantt-panel" aria-labelledby="gantt-heading">
+            <div class="panel-header">
+              <div>
+                <h2 id="gantt-heading">Gantt Chart Timeline</h2>
+                <p class="panel-description">CPU allocation slices synchronized with playback.</p>
+              </div>
+              <ul class="gantt-legend" aria-label="Gantt chart legend"></ul>
+            </div>
+            <div id="gantt-chart-container" class="gantt-container"></div>
+          </section>
+        </div>
+
+        <!-- 3. Execution Trace (Independently Scrollable) -->
+        <section class="panel trace-panel" id="execution-trace" aria-labelledby="trace-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="trace-heading">3. Execution Trace</h2>
+              <p class="panel-description">Chronological scheduler events up to the current playback tick (scroll inside to view history).</p>
+            </div>
+            <span class="badge-muted">0 Events</span>
+          </div>
+          <ol class="trace-timeline"></ol>
+        </section>
+
+        <!-- 4. Performance Metrics + Process Results (Two-column on desktop) -->
+        <div class="sim-analytics-grid">
+          <section class="panel metrics-panel" id="metrics-panel" aria-labelledby="metrics-heading">
+            <div class="panel-header">
+              <div>
+                <h2 id="metrics-heading">4. Performance Metrics</h2>
+                <p class="panel-description">Aggregate scheduling efficiency for the active simulation.</p>
+              </div>
+              <span class="badge-muted">Q = 2 ms</span>
+            </div>
+
+            <div class="kpi-grid kpi-grid-compact">
+              <article class="kpi-card">
+                <span class="kpi-label">Average Waiting Time</span>
+                <strong class="kpi-value">0.00 <span class="kpi-unit">ms</span></strong>
+                <span class="kpi-meta">Mean ready-queue wait</span>
+              </article>
+
+              <article class="kpi-card">
+                <span class="kpi-label">Average Turnaround Time</span>
+                <strong class="kpi-value">0.00 <span class="kpi-unit">ms</span></strong>
+                <span class="kpi-meta">Arrival to completion</span>
+              </article>
+
+              <article class="kpi-card">
+                <span class="kpi-label">Average Response Time</span>
+                <strong class="kpi-value">0.00 <span class="kpi-unit">ms</span></strong>
+                <span class="kpi-meta">First CPU dispatch delay</span>
+              </article>
+
+              <article class="kpi-card">
+                <span class="kpi-label">CPU Utilization</span>
+                <strong class="kpi-value">0.0 <span class="kpi-unit">%</span></strong>
+                <span class="kpi-meta">Active CPU time</span>
+              </article>
+
+              <article class="kpi-card">
+                <span class="kpi-label">Throughput</span>
+                <strong class="kpi-value">0.00 <span class="kpi-unit">proc/ms</span></strong>
+                <span class="kpi-meta">Completed per unit time</span>
+              </article>
+
+              <article class="kpi-card">
+                <span class="kpi-label">Context Switches</span>
+                <strong class="kpi-value">0</strong>
+                <span class="kpi-meta">Process-to-process switches</span>
+              </article>
+            </div>
+          </section>
+
+          <section class="panel results-panel" id="results-panel" aria-labelledby="results-heading">
+            <div class="panel-header">
+              <div>
+                <h2 id="results-heading">Process Results</h2>
+                <p class="panel-description">Per-process completion and timing breakdown.</p>
+              </div>
+              <span class="badge-muted">0 Entries</span>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="data-table results-table" aria-label="Per-process scheduling results">
+                <thead>
+                  <tr>
+                    <th scope="col">Process ID</th>
+                    <th scope="col">Arrival Time</th>
+                    <th scope="col">Burst Time</th>
+                    <th scope="col">Completion Time</th>
+                    <th scope="col">Turnaround Time</th>
+                    <th scope="col">Waiting Time</th>
+                    <th scope="col">Response Time</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           PAGE 4: ANALYSIS (Simulation-Specific + Quantum Sensitivity Analysis)
+           ================================================================ -->
+      <section class="app-view" id="view-analysis" data-view="analysis" aria-labelledby="quantum-page-title" hidden>
+        <header class="view-header view-header-analysis">
+          <div>
+            <h1 id="quantum-page-title">Scheduling Performance Analysis</h1>
+            <p class="view-subtitle">Inspect the active simulation run alongside Quantum Sensitivity comparisons for the exact same dataset.</p>
+            <div class="dataset-summary-bar" id="analysis-dataset-summary" aria-label="Analyzed process dataset"></div>
+          </div>
+
+          <div class="analysis-selection-bar">
+            <div class="selected-quantum-indicator" id="selected-quantum-indicator">
+              Selected: <strong>Q = 2 ms</strong>
+            </div>
+            <button type="button" class="btn btn-primary" id="apply-quantum-btn">
+              Apply to Simulator
+            </button>
+          </div>
+        </header>
+
+        <!-- Stale Analysis Warning Banner (shown when Simulator inputs changed without re-running) -->
+        <div class="analysis-stale-banner" id="analysis-stale-banner" role="status" hidden>
+          <div>
+            <strong>Simulator configuration changed.</strong>
+            <span>Current analysis reflects the last completed run. Recalculate to analyze your updated inputs.</span>
+          </div>
+          <button type="button" class="btn btn-primary" id="recalculate-analysis-btn">
+            Refresh Analysis
+          </button>
+        </div>
+
+        <!-- A. Simulation Overview -->
+        <section class="panel" id="analysis-overview-section" aria-labelledby="overview-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="overview-heading">A. Active Simulation Overview</h2>
+              <p class="panel-description">Summary of the simulation currently active in the Simulator.</p>
+            </div>
+            <span class="badge-accent" id="analysis-sim-quantum-badge">Simulator: Q = 2 ms</span>
+          </div>
+          <div class="overview-kpi-grid" id="analysis-overview-grid"></div>
+        </section>
+
+        <!-- B. Process-by-Process Analysis -->
+        <section class="panel" id="process-analysis-section" aria-labelledby="process-analysis-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="process-analysis-heading">B. Process-by-Process Analysis</h2>
+              <p class="panel-description">Actual execution behavior, slices, preemptions, and wait breakdown for every process.</p>
+            </div>
+            <span class="badge-muted" id="process-analysis-count">0 Processes</span>
+          </div>
+          <div class="process-analysis-grid" id="process-analysis-container"></div>
+        </section>
+
+        <!-- C. Gantt Chart Analysis -->
+        <section class="panel" id="analysis-gantt-section" aria-labelledby="analysis-gantt-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="analysis-gantt-heading">C. Gantt Chart Analysis</h2>
+              <p class="panel-description">Complete timeline of the active simulation. Click any block to highlight its process above.</p>
+            </div>
+            <ul class="gantt-legend" id="analysis-gantt-legend" aria-label="Analysis Gantt legend"></ul>
+          </div>
+          <div id="analysis-gantt-container" class="gantt-container"></div>
+          <div class="analysis-gantt-summary" id="analysis-gantt-summary"></div>
+        </section>
+
+        <!-- D. Performance Metrics Analysis -->
+        <section class="panel" id="analysis-metrics-section" aria-labelledby="analysis-metrics-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="analysis-metrics-heading">D. Performance Metrics Analysis</h2>
+              <p class="panel-description">What each calculated metric measures, what your simulation value indicates, and why it matters.</p>
+            </div>
+          </div>
+          <div class="metrics-analysis-grid" id="analysis-metrics-breakdown"></div>
+        </section>
+
+        <!-- E. Quantum Sensitivity Comparison Table -->
+        <section class="panel" id="quantum-comparison-section" aria-labelledby="comparison-table-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="comparison-table-heading">E. Quantum Sensitivity Comparison (Same Dataset)</h2>
+              <p class="panel-description">Click any row to select a Time Quantum. Tied best values are highlighted in green; active Simulator quantum is marked.</p>
+            </div>
+            <span class="badge-muted">7 Comparisons (Q=1..6 &amp; FCFS)</span>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table analyzer-table" id="quantum-comparison-table" aria-label="Quantum sensitivity comparison">
+              <thead>
+                <tr>
+                  <th scope="col">Quantum</th>
+                  <th scope="col">Average Waiting Time</th>
+                  <th scope="col">Average Turnaround Time</th>
+                  <th scope="col">Average Response Time</th>
+                  <th scope="col">Context Switches</th>
+                  <th scope="col">CPU Utilization</th>
+                  <th scope="col">Throughput</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="quantum-charts-section" aria-labelledby="charts-section-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="charts-section-heading">Performance Comparison Charts</h2>
+              <p class="panel-description">Native SVG visualizations comparing metrics across Q = 1 through Q = 6 and FCFS Equivalent.</p>
+            </div>
+
+            <ul class="chart-color-legend" aria-label="Chart color legend">
+              <li class="legend-item"><span class="legend-swatch swatch-selected"></span>Selected Quantum</li>
+              <li class="legend-item"><span class="legend-swatch swatch-optimal"></span>Optimal / Tied Best</li>
+              <li class="legend-item"><span class="legend-swatch swatch-standard"></span>Other Quantums</li>
+            </ul>
+          </div>
+
+          <div class="charts-grid">
+            <article class="chart-card">
+              <h3 class="chart-card-title">Average Waiting Time vs Quantum</h3>
+              <div class="svg-chart-host" id="chart-avg-waiting"></div>
+            </article>
+
+            <article class="chart-card">
+              <h3 class="chart-card-title">Average Turnaround Time vs Quantum</h3>
+              <div class="svg-chart-host" id="chart-avg-turnaround"></div>
+            </article>
+
+            <article class="chart-card">
+              <h3 class="chart-card-title">Average Response Time vs Quantum</h3>
+              <div class="svg-chart-host" id="chart-avg-response"></div>
+            </article>
+
+            <article class="chart-card">
+              <h3 class="chart-card-title">Context Switches vs Quantum</h3>
+              <div class="svg-chart-host" id="chart-context-switches"></div>
+            </article>
+
+            <article class="chart-card chart-card-centered">
+              <h3 class="chart-card-title">CPU Utilization vs Quantum</h3>
+              <div class="svg-chart-host" id="chart-cpu-utilization"></div>
+            </article>
+          </div>
+        </section>
+
+        <div class="insights-layout-grid">
+          <section class="panel" id="optimal-quantum-section" aria-labelledby="optimal-heading">
+            <div class="panel-header">
+              <div>
+                <h2 id="optimal-heading">Optimal Quantum Breakdown</h2>
+                <p class="panel-description">Best observed quantum values per metric (all tied quantums preserved).</p>
+              </div>
+            </div>
+
+            <div class="optima-grid" id="optima-cards-grid"></div>
+
+            <p class="optima-note">
+              No single Time Quantum is universally optimal: the best choice depends on the workload's burst and arrival pattern and whether the system prioritizes lower response time, lower waiting/turnaround time, or minimal context-switch overhead.
+            </p>
+          </section>
+
+          <section class="panel" id="educational-insights-section" aria-labelledby="insights-heading">
+            <div class="panel-header">
+              <div>
+                <h2 id="insights-heading">F. Dynamic Insights</h2>
+                <p class="panel-description">Observations derived directly from your simulation and quantum comparisons.</p>
+              </div>
+            </div>
+
+            <ul class="insights-list" id="analysis-insights-list"></ul>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
