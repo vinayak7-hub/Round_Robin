@@ -72,7 +72,7 @@
               <span class="badge-accent">Quantum Q</span>
             </div>
 
-            <svg class="rr-diagram-svg" viewBox="0 0 480 340" role="img" aria-label="Diagram showing processes entering the FIFO Ready Queue, executing on the CPU for up to Time Quantum Q, returning to the Ready Queue if preempted, or moving to Completed when finished.">
+            <svg class="rr-diagram-svg" id="home-lifecycle-svg" viewBox="0 0 480 340" role="img" aria-label="Animated diagram showing a process arriving, entering the FIFO Ready Queue, executing on the CPU for up to Time Quantum Q, returning to the Ready Queue if preempted, or moving to Completed when finished.">
               <defs>
                 <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#b66d7b"></path>
@@ -89,49 +89,66 @@
               </defs>
 
               <!-- Arriving Processes -->
-              <rect x="20" y="34" width="128" height="58" rx="8" fill="#fbf7f6" stroke="#d3bebd" stroke-width="1.5"></rect>
+              <rect class="lifecycle-stage lifecycle-stage-arrival" x="20" y="34" width="128" height="58" rx="8" fill="#fbf7f6" stroke="#d3bebd" stroke-width="1.5"></rect>
               <text x="84" y="59" text-anchor="middle" fill="#31292c" font-size="12" font-weight="600">Arriving Processes</text>
               <text x="84" y="77" text-anchor="middle" fill="#66575c" font-size="10.5" font-family="ui-monospace, monospace">P1, P2, P3 ...</text>
 
               <!-- Arrow: Arriving -> Ready Queue -->
-              <line x1="148" y1="63" x2="188" y2="63" stroke="#66575c" stroke-width="1.75" marker-end="url(#arrow-slate)"></line>
+              <line class="lifecycle-arrow lifecycle-arrow-arrive" x1="148" y1="63" x2="188" y2="63" stroke="#66575c" stroke-width="1.75" marker-end="url(#arrow-slate)"></line>
 
               <!-- FIFO Ready Queue -->
-              <rect x="194" y="24" width="264" height="78" rx="8" fill="#f9ecee" stroke="#dda5ac" stroke-width="1.5"></rect>
+              <rect class="lifecycle-stage lifecycle-stage-ready" x="194" y="24" width="264" height="78" rx="8" fill="#f9ecee" stroke="#dda5ac" stroke-width="1.5"></rect>
               <text x="326" y="45" text-anchor="middle" fill="#49363c" font-size="12" font-weight="700">FIFO Ready Queue</text>
-              <rect x="212" y="56" width="52" height="30" rx="5" fill="#ffffff" stroke="#dda5ac" stroke-width="1.25"></rect>
+              <rect class="lifecycle-slot" x="212" y="56" width="52" height="30" rx="5" fill="#ffffff" stroke="#dda5ac" stroke-width="1.25"></rect>
               <text x="238" y="75" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="700" font-family="ui-monospace, monospace">P3</text>
-              <rect x="276" y="56" width="52" height="30" rx="5" fill="#ffffff" stroke="#dda5ac" stroke-width="1.25"></rect>
+              <rect class="lifecycle-slot" x="276" y="56" width="52" height="30" rx="5" fill="#ffffff" stroke="#dda5ac" stroke-width="1.25"></rect>
               <text x="302" y="75" text-anchor="middle" fill="#49363c" font-size="11" font-weight="700" font-family="ui-monospace, monospace">P2</text>
-              <rect x="340" y="56" width="52" height="30" rx="5" fill="#ffffff" stroke="#dda5ac" stroke-width="1.25"></rect>
+              <rect class="lifecycle-slot lifecycle-slot-head" x="340" y="56" width="52" height="30" rx="5" fill="#ffffff" stroke="#dda5ac" stroke-width="1.25"></rect>
               <text x="366" y="75" text-anchor="middle" fill="#b66d7b" font-size="11" font-weight="700" font-family="ui-monospace, monospace">P1</text>
               <text x="424" y="75" text-anchor="middle" fill="#49363c" font-size="10" font-weight="600">Head</text>
 
               <!-- Arrow: Ready Queue Head -> CPU -->
-              <path d="M 416 102 L 416 150 L 320 150" fill="none" stroke="#b66d7b" stroke-width="1.75" marker-end="url(#arrow-blue)"></path>
+              <path class="lifecycle-arrow lifecycle-arrow-dispatch" d="M 416 102 L 416 150 L 320 150" fill="none" stroke="#b66d7b" stroke-width="1.75" marker-end="url(#arrow-blue)"></path>
               <text x="406" y="133" text-anchor="end" fill="#49363c" font-size="10.5" font-weight="600">Dispatch</text>
 
               <!-- Active CPU -->
-              <rect x="148" y="122" width="166" height="72" rx="10" fill="#b66d7b"></rect>
+              <rect class="lifecycle-cpu-halo" x="143" y="117" width="176" height="82" rx="13" fill="none" stroke="#dda5ac" stroke-width="2" opacity="0"></rect>
+              <rect class="lifecycle-stage lifecycle-stage-cpu" x="148" y="122" width="166" height="72" rx="10" fill="#b66d7b"></rect>
               <text x="231" y="148" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">CPU Execution</text>
               <text x="231" y="167" text-anchor="middle" fill="#fdf9f9" font-size="11" font-family="ui-monospace, monospace">Run up to Quantum Q</text>
               <text x="231" y="183" text-anchor="middle" fill="#f9ecee" font-size="10">1 tick per step</text>
+              <!-- CPU Execution Progress Bar -->
+              <rect x="168" y="187" width="126" height="3.5" rx="2" fill="rgba(255,255,255,0.28)"></rect>
+              <rect class="lifecycle-cpu-progress" x="168" y="187" width="126" height="3.5" rx="2" fill="#ffffff"></rect>
 
               <!-- Preemption Loop back to Ready Queue -->
-              <path d="M 148 158 L 80 158 L 80 232 L 238 232 L 238 106" fill="none" stroke="#b45309" stroke-width="1.75" stroke-dasharray="5 3" marker-end="url(#arrow-amber)"></path>
+              <path class="lifecycle-arrow lifecycle-arrow-preempt" d="M 148 158 L 80 158 L 80 232 L 238 232 L 238 106" fill="none" stroke="#b45309" stroke-width="1.75" stroke-dasharray="5 3" marker-end="url(#arrow-amber)"></path>
               <rect x="30" y="184" width="144" height="36" rx="6" fill="#fffbeb" stroke="#fde68a" stroke-width="1.25"></rect>
               <text x="102" y="200" text-anchor="middle" fill="#b45309" font-size="10.5" font-weight="700">Quantum Expired</text>
               <text x="102" y="213" text-anchor="middle" fill="#92400e" font-size="9.5">Requeue to tail (Rem &gt; 0)</text>
 
               <!-- Arrow: CPU -> Completed -->
-              <path d="M 284 194 L 284 256" fill="none" stroke="#15803d" stroke-width="1.75" marker-end="url(#arrow-green)"></path>
+              <path class="lifecycle-arrow lifecycle-arrow-complete" d="M 284 194 L 284 256" fill="none" stroke="#15803d" stroke-width="1.75" marker-end="url(#arrow-green)"></path>
               <text x="294" y="232" fill="#15803d" font-size="10.5" font-weight="600">Burst = 0</text>
 
               <!-- Completed -->
-              <rect x="196" y="262" width="196" height="58" rx="8" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"></rect>
+              <rect class="lifecycle-stage lifecycle-stage-done" x="196" y="262" width="196" height="58" rx="8" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"></rect>
               <text x="294" y="286" text-anchor="middle" fill="#15803d" font-size="12" font-weight="700">Completed Processes</text>
               <text x="294" y="305" text-anchor="middle" fill="#166534" font-size="10.5" font-family="ui-monospace, monospace">Compute CT, TAT, WT, RT</text>
+
+              <!-- Animated Traveling Process Card -->
+              <g class="lifecycle-token" aria-hidden="true">
+                <rect class="lifecycle-token-bg" x="-18" y="-9" width="36" height="18" rx="9" fill="#49363c" stroke="#ffffff" stroke-width="1.5"></rect>
+                <text class="lifecycle-token-label" x="0" y="3.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">P1</text>
+              </g>
             </svg>
+
+            <ol class="lifecycle-legend-strip" aria-label="CPU scheduling lifecycle stages">
+              <li class="lifecycle-step-pill lifecycle-pill-arrival"><span>1</span>Process Arrival</li>
+              <li class="lifecycle-step-pill lifecycle-pill-ready"><span>2</span>Ready Queue</li>
+              <li class="lifecycle-step-pill lifecycle-pill-cpu"><span>3</span>CPU Execution</li>
+              <li class="lifecycle-step-pill lifecycle-pill-done"><span>4</span>Completed</li>
+            </ol>
           </div>
         </div>
 
@@ -299,6 +316,75 @@
               <text x="366" y="77" fill="#66575c" font-size="10" font-family="ui-monospace, monospace">8</text>
               <text x="444" y="77" fill="#66575c" font-size="10" font-family="ui-monospace, monospace">...</text>
             </svg>
+
+            <!-- Animation 2: Interactive Round Robin Ready Queue Demo (Independent Educational Example) -->
+            <div class="rr-edu-demo" id="rr-edu-demo" aria-labelledby="rr-edu-demo-title">
+              <div class="rr-edu-demo-header">
+                <div>
+                  <h3 id="rr-edu-demo-title">Interactive Ready Queue Demonstration</h3>
+                  <p class="rr-edu-demo-meta">
+                    <span class="rr-spec-chip">P1: BT=5</span>
+                    <span class="rr-spec-chip">P2: BT=3</span>
+                    <span class="rr-spec-chip">P3: BT=1</span>
+                    <span class="rr-spec-chip rr-spec-chip-accent">Q = 2</span>
+                    <span class="rr-spec-chip">AT = 0</span>
+                  </p>
+                </div>
+                <span class="rr-edu-clock" id="rr-edu-clock" aria-live="polite">t = 0 / 9</span>
+              </div>
+
+              <!-- Scheduling Sequence Strip -->
+              <div class="rr-edu-sequence" id="rr-edu-sequence" role="list" aria-label="Round Robin scheduling sequence">
+                <div class="rr-seq-slot" role="listitem" data-slice="0" style="flex:2"><span>P1</span><small>0–2</small></div>
+                <div class="rr-seq-slot" role="listitem" data-slice="1" style="flex:2"><span>P2</span><small>2–4</small></div>
+                <div class="rr-seq-slot" role="listitem" data-slice="2" style="flex:1"><span>P3</span><small>4–5</small></div>
+                <div class="rr-seq-slot" role="listitem" data-slice="3" style="flex:2"><span>P1</span><small>5–7</small></div>
+                <div class="rr-seq-slot" role="listitem" data-slice="4" style="flex:1"><span>P2</span><small>7–8</small></div>
+                <div class="rr-seq-slot" role="listitem" data-slice="5" style="flex:1"><span>P1</span><small>8–9</small></div>
+              </div>
+
+              <!-- Interactive 3-Zone Stage -->
+              <div class="rr-edu-stage" id="rr-edu-stage">
+                <div class="rr-edu-zone rr-edu-zone-ready" aria-label="Ready Queue">
+                  <div class="rr-edu-zone-head">
+                    <span>Ready Queue</span>
+                    <small>Head &rarr; Tail</small>
+                  </div>
+                  <div class="rr-edu-zone-body" id="rr-edu-ready"></div>
+                </div>
+
+                <div class="rr-edu-zone rr-edu-zone-cpu" aria-label="CPU running process">
+                  <div class="rr-edu-zone-head">
+                    <span>CPU</span>
+                    <small id="rr-edu-quantum-label">Q: 0 / 2</small>
+                  </div>
+                  <div class="rr-edu-zone-body" id="rr-edu-cpu"></div>
+                </div>
+
+                <div class="rr-edu-zone rr-edu-zone-done" aria-label="Completed processes">
+                  <div class="rr-edu-zone-head">
+                    <span>Completed</span>
+                    <small id="rr-edu-done-count">0 / 3</small>
+                  </div>
+                  <div class="rr-edu-zone-body" id="rr-edu-completed"></div>
+                </div>
+              </div>
+
+              <!-- Step Explanation Banner -->
+              <div class="rr-edu-status" id="rr-edu-status" aria-live="polite">
+                <span class="rr-edu-status-tag" id="rr-edu-status-tag">Ready</span>
+                <p id="rr-edu-message">Press Start or Next Step to walk through how P1, P2, and P3 share the CPU with Quantum Q = 2.</p>
+              </div>
+
+              <!-- Playback Controls -->
+              <div class="rr-edu-controls" role="group" aria-label="Educational demonstration playback controls">
+                <button type="button" class="btn btn-primary btn-sm" id="rr-edu-start">Start</button>
+                <button type="button" class="btn btn-control btn-sm" id="rr-edu-pause" disabled>Pause</button>
+                <button type="button" class="btn btn-control btn-sm" id="rr-edu-next">Next Step</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="rr-edu-restart">Restart</button>
+                <span class="rr-edu-step-counter" id="rr-edu-step-counter">Step 1 / 13</span>
+              </div>
+            </div>
           </article>
         </div>
 
@@ -314,52 +400,141 @@
 
           <div class="concepts-compact-grid">
             <article class="concept-card">
-              <h3>1. Ready Queue</h3>
+              <h3>
+                <span>1. Ready Queue</span>
+                <svg class="concept-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="6" width="5" height="12" rx="1"></rect>
+                  <rect x="10" y="6" width="5" height="12" rx="1"></rect>
+                  <rect x="17" y="6" width="4" height="12" rx="1"></rect>
+                </svg>
+              </h3>
               <p><strong>Definition:</strong> FIFO queue holding arrived processes waiting for CPU time.</p>
               <p>Processes are dispatched from the head and added at the tail. <em>Example:</em> If <code>[P2, P3]</code> is waiting, <code>P2</code> runs next and preempted <code>P1</code> joins after <code>P3</code>.</p>
             </article>
 
             <article class="concept-card">
-              <h3>2. Time Quantum (Q)</h3>
+              <h3>
+                <span>2. Time Quantum (Q)</span>
+                <svg class="concept-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polyline points="12 7 12 12 15.5 14"></polyline>
+                </svg>
+              </h3>
               <p><strong>Definition:</strong> Fixed maximum CPU slice granted per dispatch.</p>
               <p>Controls fairness vs. switching overhead. <em>Example:</em> With <code>Q = 2 ms</code>, a 5 ms job needs three slices (<code>2 + 2 + 1</code>).</p>
             </article>
 
             <article class="concept-card">
-              <h3>3. Preemption</h3>
+              <h3>
+                <span>3. Preemption</span>
+                <svg class="concept-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <polyline points="3 3 3 8 8 8"></polyline>
+                </svg>
+              </h3>
               <p><strong>Definition:</strong> Interrupting a running process before completion when Q expires.</p>
               <p>Returns the incomplete process to the Ready Queue. <em>Example:</em> <code>P1</code> (BT=5, Q=2) is preempted at <code>t=2</code> with 3 ms left.</p>
             </article>
 
             <article class="concept-card">
-              <h3>4. Context Switching</h3>
+              <h3>
+                <span>4. Context Switching</span>
+                <svg class="concept-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="17 1 21 5 17 9"></polyline>
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                  <polyline points="7 23 3 19 7 15"></polyline>
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+              </h3>
               <p><strong>Definition:</strong> Saving the outgoing process state and loading the next process.</p>
               <p>Counted when the CPU changes from one process to a different process. <em>Example:</em> <code>P1 &rarr; P2</code> at <code>t=2</code> counts as 1 switch.</p>
             </article>
 
             <article class="concept-card">
-              <h3>5. CPU Burst Time (BT)</h3>
+              <h3>
+                <span>5. CPU Burst Time (BT)</span>
+                <svg class="concept-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+              </h3>
               <p><strong>Definition:</strong> Total CPU time a process needs to finish execution.</p>
               <p>Determines how many quanta a job requires. <em>Example:</em> A process with <code>BT = 4 ms</code> and <code>Q = 2 ms</code> completes in 2 turns.</p>
             </article>
 
             <article class="concept-card">
-              <h3>6. Arrival Time (AT)</h3>
+              <h3>
+                <span>6. Arrival Time (AT)</span>
+                <svg class="concept-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                  <polyline points="10 17 15 12 10 7"></polyline>
+                  <line x1="15" y1="12" x2="3" y2="12"></line>
+                </svg>
+              </h3>
               <p><strong>Definition:</strong> Simulation timestamp when a process enters the Ready Queue.</p>
               <p>Simultaneous arrivals at time <em>T</em> enter before a process preempted at <em>T</em>. <em>Example:</em> <code>P2 (AT=2)</code> queues ahead of <code>P1</code> preempted at <code>t=2</code>.</p>
             </article>
 
             <article class="concept-card">
-              <h3>7. Gantt Chart</h3>
+              <h3>
+                <span>7. Gantt Chart</span>
+                <svg class="concept-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="4" y1="7" x2="13" y2="7"></line>
+                  <line x1="9" y1="12" x2="20" y2="12"></line>
+                  <line x1="5" y1="17" x2="16" y2="17"></line>
+                </svg>
+              </h3>
               <p><strong>Definition:</strong> Horizontal timeline showing CPU intervals per process and idle gaps.</p>
               <p>Visualizes execution order and preemption boundaries. <em>Example:</em> <code>[P1:0&ndash;2] [P2:2&ndash;4] [IDLE:4&ndash;6]</code>.</p>
             </article>
 
             <article class="concept-card">
-              <h3>8. CPU Idle Time</h3>
+              <h3>
+                <span>8. CPU Idle Time</span>
+                <svg class="concept-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                  <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                </svg>
+              </h3>
               <p><strong>Definition:</strong> Intervals where Ready Queue is empty while unarrived jobs remain.</p>
               <p>Lowers CPU utilization when arrivals have gaps. <em>Example:</em> If <code>P1</code> ends at <code>t=3</code> and <code>P2</code> arrives at <code>t=7</code>, CPU is idle for 4 ms.</p>
             </article>
+          </div>
+
+          <!-- Animation 3: Time Quantum Countdown (Independent Educational Illustration) -->
+          <div class="tq-countdown-card" id="tq-countdown-card" aria-labelledby="tq-countdown-title">
+            <div class="tq-ring-wrap" aria-hidden="true">
+              <svg class="tq-ring-svg" viewBox="0 0 88 88">
+                <circle class="tq-ring-track" cx="44" cy="44" r="36" fill="none" stroke-width="7"></circle>
+                <circle class="tq-ring-progress" id="tq-ring-progress" cx="44" cy="44" r="36" fill="none" stroke-width="7" stroke-linecap="round"></circle>
+              </svg>
+              <span class="tq-ring-value" id="tq-ring-value">3</span>
+            </div>
+
+            <div class="tq-countdown-body">
+              <div class="tq-countdown-top">
+                <h3 id="tq-countdown-title">Time Quantum Countdown <span class="badge-accent">Example: Q = 3</span></h3>
+                <button type="button" class="btn btn-control btn-sm" id="tq-countdown-restart">Restart</button>
+              </div>
+
+              <div class="tq-steps-row" id="tq-steps-row" aria-label="Countdown sequence 3 to 0">
+                <span class="tq-step-pill is-active" data-tick="3">3</span>
+                <span class="tq-step-arrow" aria-hidden="true">&rarr;</span>
+                <span class="tq-step-pill" data-tick="2">2</span>
+                <span class="tq-step-arrow" aria-hidden="true">&rarr;</span>
+                <span class="tq-step-pill" data-tick="1">1</span>
+                <span class="tq-step-arrow" aria-hidden="true">&rarr;</span>
+                <span class="tq-step-pill" data-tick="0">0</span>
+              </div>
+
+              <div class="tq-progress-track" aria-hidden="true">
+                <div class="tq-progress-fill" id="tq-progress-fill"></div>
+              </div>
+
+              <div class="tq-message" id="tq-message" aria-live="polite">
+                <strong>Running time slice:</strong>
+                <span>CPU executes the current process while the quantum timer counts down to 0.</span>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -371,16 +546,59 @@
                 <h2 id="intro-sec-d-title">D. Performance Metrics &amp; Formulas</h2>
                 <p class="panel-description">Mathematical definitions used by the simulator</p>
               </div>
-              <span class="badge-muted">10 Metrics</span>
+              <div class="panel-header-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="formula-replay-btn">Replay Steps</button>
+                <span class="badge-muted">10 Metrics</span>
+              </div>
             </div>
 
             <div class="formulas-grid">
               <div class="formula-item"><code>CT</code><span><strong>Completion Time:</strong> Timestamp when a process finishes execution.</span></div>
-              <div class="formula-item"><code>TAT = CT &minus; AT</code><span><strong>Turnaround Time:</strong> Total time from arrival to completion.</span></div>
-              <div class="formula-item"><code>WT = TAT &minus; BT</code><span><strong>Waiting Time:</strong> Time spent waiting in the Ready Queue.</span></div>
-              <div class="formula-item"><code>RT = First Dispatch &minus; AT</code><span><strong>Response Time:</strong> Delay from arrival to first CPU turn.</span></div>
-              <div class="formula-item"><code>Avg WT = &Sigma;WT / n</code><span><strong>Average Waiting Time:</strong> Mean queue wait across all <em>n</em> jobs.</span></div>
-              <div class="formula-item"><code>Avg TAT = &Sigma;TAT / n</code><span><strong>Average Turnaround Time:</strong> Mean total time in system.</span></div>
+              <div class="formula-item formula-reveal-card" data-formula-group="tat">
+                <code>TAT = CT &minus; AT</code>
+                <span><strong>Turnaround Time:</strong> Total time from arrival to completion.</span>
+                <div class="formula-steps" aria-label="Turnaround Time progressive breakdown">
+                  <span class="formula-step" data-step="1">Completion Time &minus; Arrival Time</span>
+                  <span class="formula-step formula-step-eq" data-step="2">TAT = CT &minus; AT</span>
+                  <span class="formula-step formula-step-ex" data-step="3">P1: TAT = 11 &minus; 0 = 11 ms</span>
+                </div>
+              </div>
+              <div class="formula-item formula-reveal-card" data-formula-group="wt">
+                <code>WT = TAT &minus; BT</code>
+                <span><strong>Waiting Time:</strong> Time spent waiting in the Ready Queue.</span>
+                <div class="formula-steps" aria-label="Waiting Time progressive breakdown">
+                  <span class="formula-step" data-step="1">Turnaround Time &minus; Burst Time</span>
+                  <span class="formula-step formula-step-eq" data-step="2">WT = TAT &minus; BT</span>
+                  <span class="formula-step formula-step-ex" data-step="3">P1: WT = 11 &minus; 5 = 6 ms</span>
+                </div>
+              </div>
+              <div class="formula-item formula-reveal-card" data-formula-group="rt">
+                <code>RT = First Dispatch &minus; AT</code>
+                <span><strong>Response Time:</strong> Delay from arrival to first CPU turn.</span>
+                <div class="formula-steps" aria-label="Response Time progressive breakdown">
+                  <span class="formula-step" data-step="1">First Dispatch &minus; Arrival Time</span>
+                  <span class="formula-step formula-step-eq" data-step="2">RT = First Dispatch &minus; AT</span>
+                  <span class="formula-step formula-step-ex" data-step="3">P2: RT = 2 &minus; 0 = 2 ms</span>
+                </div>
+              </div>
+              <div class="formula-item formula-reveal-card" data-formula-group="avg-wt">
+                <code>Avg WT = &Sigma;WT / n</code>
+                <span><strong>Average Waiting Time:</strong> Mean queue wait across all <em>n</em> jobs.</span>
+                <div class="formula-steps" aria-label="Average Waiting Time progressive breakdown">
+                  <span class="formula-step" data-step="1">Sum of Waiting Times &divide; n</span>
+                  <span class="formula-step formula-step-eq" data-step="2">Avg WT = &Sigma;WT / n</span>
+                  <span class="formula-step formula-step-ex" data-step="3">(6 + 6 + 4) / 3 = 5.33 ms</span>
+                </div>
+              </div>
+              <div class="formula-item formula-reveal-card" data-formula-group="avg-tat">
+                <code>Avg TAT = &Sigma;TAT / n</code>
+                <span><strong>Average Turnaround Time:</strong> Mean total time in system.</span>
+                <div class="formula-steps" aria-label="Average Turnaround Time progressive breakdown">
+                  <span class="formula-step" data-step="1">Sum of Turnaround Times &divide; n</span>
+                  <span class="formula-step formula-step-eq" data-step="2">Avg TAT = &Sigma;TAT / n</span>
+                  <span class="formula-step formula-step-ex" data-step="3">(11 + 10 + 6) / 3 = 9.00 ms</span>
+                </div>
+              </div>
               <div class="formula-item"><code>Avg RT = &Sigma;RT / n</code><span><strong>Average Response Time:</strong> Mean initial responsiveness delay.</span></div>
               <div class="formula-item"><code>Util = (Busy / Total) &times; 100%</code><span><strong>CPU Utilization:</strong> Percentage of time CPU is actively working.</span></div>
               <div class="formula-item"><code>Throughput = n / Total</code><span><strong>Throughput:</strong> Completed processes per unit of elapsed time.</span></div>
@@ -927,5 +1145,6 @@
   </div>
 
   <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/educational-animations.js"></script>
 </body>
 </html>
