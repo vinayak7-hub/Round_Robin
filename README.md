@@ -1,176 +1,219 @@
+<div align="center">
+
+<img src="assets/rr-scheduler-icon.svg" alt="Round Robin Scheduler icon" width="56" height="56">
+
 # Round Robin CPU Scheduling Simulator
 
-An interactive, pure client-side **Operating Systems Laboratory** web application for learning, visualizing, and analyzing the **Round Robin (RR)** CPU scheduling algorithm. Built with **HTML5**, **CSS3**, **Vanilla JavaScript (ES6+)**, and **Native SVG**, it runs directly as a static website with zero external frameworks, build tools, or backend dependencies.
+An interactive educational web application that visualizes Round Robin CPU scheduling through step-by-step execution, synchronized Gantt charts, live ready queue tracking, and multi-quantum performance analysis.
+
+[![HTML5](https://img.shields.io/badge/HTML5-49363C?style=flat-square&logo=html5&logoColor=F7F0EF)](https://developer.mozilla.org/en-US/docs/Web/HTML)
+[![CSS3](https://img.shields.io/badge/CSS3-B66D7B?style=flat-square&logo=css3&logoColor=F7F0EF)](https://developer.mozilla.org/en-US/docs/Web/CSS)
+[![JavaScript ES6+](https://img.shields.io/badge/JavaScript-ES6%2B-49363C?style=flat-square&logo=javascript&logoColor=DDA5AC)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![SVG Charts](https://img.shields.io/badge/Visuals-Native%20SVG-B66D7B?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/SVG)
+[![Node.js Tests](https://img.shields.io/badge/Tests-Node.js-49363C?style=flat-square&logo=nodedotjs&logoColor=F7F0EF)](#running-tests)
+
+[Screenshots](#screenshots) · [Features](#key-features) · [How It Works](#how-round-robin-works) · [Getting Started](#getting-started) · [Running Tests](#running-tests)
+
+</div>
 
 ---
 
-## Project Preview
+## Screenshots
 
-### Home Page
-![Home Page](screenshots/home.png)
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="screenshots/home.png" alt="Home view featuring the Round Robin scheduling lifecycle diagram" width="100%">
+      <br><sub><b>Home</b> — Overview and animated scheduling lifecycle cycle</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="screenshots/introduction.png" alt="Introduction view covering scheduling fundamentals and Round Robin concepts" width="100%">
+      <br><sub><b>Introduction</b> — Theory, concepts, formulas, and interactive demos</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="screenshots/simulator.png" alt="Simulator view with workload configuration, live execution arena, and Gantt chart" width="100%">
+      <br><sub><b>Simulator</b> — Configuration, live arena, and synchronized Gantt chart</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="screenshots/analysis.png" alt="Analysis view showing simulation metrics and process-by-process breakdowns" width="100%">
+      <br><sub><b>Analysis</b> — Per-process breakdown and quantum sensitivity suite</sub>
+    </td>
+  </tr>
+</table>
 
-### Introduction & Theory Page
-![Introduction Page](screenshots/introduction.png)
+---
 
-### Simulator Page
-![Simulator Page](screenshots/simulator.png)
+## About the Project
 
-### Scheduling Performance Analysis Page
-![Analysis Page](screenshots/analysis.png)
+**Round Robin (RR)** is a preemptive CPU scheduling algorithm designed for time-sharing operating systems. Every ready process sits in a First-In, First-Out (FIFO) ready queue and receives at most one fixed **time quantum ($Q$)** per CPU turn before either finishing or returning to the rear of the queue.
+
+This project models that scheduling behavior in the browser with a pure, deterministic ES6+ engine (`js/scheduler.js`) decoupled from the UI (`js/app.js`) and native SVG visualization layer (`js/charts.js`). It is organized into four focused views:
+
+- **Home** — High-level entry point with an animated SVG lifecycle diagram and laboratory workflow.
+- **Introduction** — Self-contained learning module covering fundamentals, key concepts, formulas, trade-offs, a worked example (`Q = 2 ms`), an interactive ready queue demo, and a time quantum countdown.
+- **Simulator** — Interactive workspace for configuring workloads, stepping tick-by-tick through snapshots, watching the Gantt timeline advance, and inspecting the chronological event trace.
+- **Analysis** — Deep-dive dashboard presenting active-run metrics, clickable process-by-process and Gantt analysis, quantum sensitivity comparisons (`Q = 1..6` and `FCFS Equivalent`), five SVG charts, and data-backed insights.
+
+No frontend frameworks, external charting libraries, or backend services are used. The entire application runs client-side as a static site suitable for static hosting platforms such as Netlify.
 
 ---
 
 ## Key Features
 
-- **Interactive Round Robin CPU Scheduling Simulation:** Deterministic tick-by-tick simulation engine with snapshot replay.
-- **Dynamic Process Configuration:** Add, remove, and edit Process IDs, Arrival Times, and Burst Times with inline input validation and an adjustable Time Quantum (`Q`).
-- **Four Built-in Presets:** Standard (`Q = 2`), Staggered Arrivals (`Q = 2`), CPU Idle (`Q = 2`), and Small Quantum (`Q = 1`), each paired with a live educational explanation.
-- **Live Execution Arena:** Real-time visualization of **Not Arrived**, **FIFO Ready Queue**, **Active CPU** (remaining burst and quantum progress), and **Completed** processes.
-- **Dynamic Native SVG Gantt Chart:** Color-coded process blocks, CPU `IDLE` intervals, timeline ruler ticks, and a synchronized playback cursor.
-- **Scrollable Execution Trace:** Chronological dark-console event log distinguishing Arrival, CPU Allocation, Quantum Expiration, Preemption, Completion, and CPU Idle events.
-- **Playback Controls:** Play, Pause, Previous Step, Next Step, Restart, and adjustable playback speed (`0.5x`, `1x`, `2x`, `4x`).
-- **Performance Metrics & Process Results:** Average Waiting Time, Average Turnaround Time, Average Response Time, CPU Utilization, Throughput, Context Switches, and a per-process breakdown table.
-- **Quantum Sensitivity Analysis:** Compares `Q = 1` through `Q = 6` and `FCFS Equivalent` on the active dataset across **five native SVG charts**, a comparison table, tied-optimal highlights, and dynamic insights, with one-click **Apply to Simulator**.
-- **Educational Introduction:** Structured study guide covering CPU scheduling fundamentals, Round Robin mechanics, key concepts, formulas, trade-offs, and a worked numerical example.
-- **Responsive Interface & Theme:** Styled with the **Dusty Rose + Charcoal** engineering palette and tested across desktop, laptop, tablet, and mobile viewports.
+### Simulation & Scheduling Engine
+- **Deterministic Round Robin Engine** — Tick-by-tick simulation producing independent deep snapshots, contiguous Gantt intervals (including `IDLE` periods), and structured event logs.
+- **Configurable Workloads** — Add or remove processes, edit Process IDs, arrival times, and burst times, and adjust the integer time quantum with inline validation.
+- **Predefined Test Scenarios** — Four built-in presets with contextual explanations:
+  - `Standard` — Simultaneous arrivals at `t = 0` (`Q = 2`)
+  - `Staggered` — Arrivals at `t = 0, 1, 2, 4` (`Q = 2`)
+  - `CPU Idle` — Arrival gaps producing CPU idle intervals (`Q = 2`)
+  - `Small Quantum` — Frequent preemption demonstration (`Q = 1`)
+- **Explicit Tie-Breaking** — Deterministic ordering by arrival time, then Process ID; when a quantum expires at tick $T$, simultaneous new arrivals enqueue before the preempted process is requeued.
+
+### Interactive Visualization & Playback
+- **Live Execution Arena** — Four-lane snapshot view tracking `Not Arrived`, FIFO `Ready Queue`, `Active CPU` (with slice usage and execution progress bar), and `Completed` processes.
+- **Playback Controls** — `Play`, `Pause`, `Previous`, `Next`, and `Restart` controls with selectable playback speeds (`0.5x`, `1x`, `2x`, `4x`).
+- **Interactive Gantt Charts** — Live SVG timeline synced to the playback cursor with hover tooltips in the Simulator, plus clickable Gantt blocks in Analysis that cross-highlight the corresponding process breakdown card.
+- **Step-by-Step Execution Trace** — Scrollable chronological event log tagging arrivals, CPU allocations, quantum expirations, preemptions, completions, and CPU idle periods.
+- **Interactive Learning Modules** — Standalone educational animations on the Home and Introduction pages, including a step-through Ready Queue demo (`P1: 5, P2: 3, P3: 1, Q = 2`) and a quantum countdown (`Q = 3 → 0`).
+
+### Performance Analysis
+- **Per-Process & Aggregate Metrics** — Completion Time (`CT`), Turnaround Time (`TAT`), Waiting Time (`WT`), Response Time (`RT`), averages, CPU Utilization, Throughput, and Context Switches.
+- **Quantum Sensitivity Analysis** — Runs the actual scheduling engine across `Q = 1` through `Q = 6` plus an **FCFS Equivalent** baseline (`Q = Σ burst times`), preserving and highlighting tied optimal values.
+- **Five Dynamic Native SVG Charts** — Average Waiting Time, Average Turnaround Time, Average Response Time, Context Switches, and CPU Utilization vs. Time Quantum, each with clickable bars and accessible labels.
+- **Cross-View Synchronization** — Apply any compared quantum directly back to the Simulator; a stale-analysis banner prompts recalculation whenever Simulator inputs change without re-running.
+- **Responsive Interface** — Adapts across desktop, tablet, and mobile viewports and honors `prefers-reduced-motion`.
 
 ---
 
-## Technology Stack
+## How Round Robin Works
 
-- **HTML5** — Semantic multi-view application structure
-- **CSS3** — CSS custom properties, Flexbox, CSS Grid, and responsive breakpoints
-- **Vanilla JavaScript (ES6+)** — Native ES Modules (`<script type="module">`)
-- **Native SVG** — Custom brand icon/favicon, lifecycle diagrams, Gantt timeline, and Quantum Sensitivity charts
-
-> This project does **not** use React, Vue, Angular, TypeScript, Tailwind CSS, Bootstrap, jQuery, Chart.js, D3.js, bundlers, or any backend service.
-
----
-
-## Project Architecture
-
-```text
-round-robin-simulator/
-├── index.html
-├── README.md
-├── .gitignore
-├── .gitattributes
-├── assets/
-│   └── rr-scheduler-icon.svg
-├── css/
-│   └── style.css
-├── js/
-│   ├── scheduler.js
-│   ├── charts.js
-│   └── app.js
-├── screenshots/
-│   ├── home.png
-│   ├── introduction.png
-│   ├── simulator.png
-│   └── analysis.png
-└── tests/
-    ├── test_scheduler.mjs
-    ├── test_quantum_analyzer.mjs
-    ├── test_app_integration.mjs
-    └── test_step7_3_verification.mjs
-```
-
-| File | Responsibility |
-|---|---|
-| `index.html` | Semantic markup for the 4-view SPA (`Home`, `Introduction`, `Simulator`, `Analysis`), SVG diagrams, and module entry point |
-| `css/style.css` | Dusty Rose + Charcoal design tokens, Bento card styling, dark Execution Trace console, and responsive breakpoints |
-| `js/scheduler.js` | Pure Round Robin scheduling engine (`validateInput`, `runRoundRobin`, `createSnapshot`, `calculateMetrics`, `analyzeQuantumSensitivity`) |
-| `js/charts.js` | Native SVG chart rendering (`createSvgElement`, `renderQuantumMetricChart`, `renderAllQuantumCharts`) |
-| `js/app.js` | Centralized application state, SPA navigation, DOM rendering, SVG Gantt chart, playback loop, and analysis integration |
-| `assets/rr-scheduler-icon.svg` | Custom geometric Round Robin CPU icon used for both the browser favicon and top navbar logo |
-| `tests/*.mjs` | Automated Node.js unit, analyzer, integration, and 6-scenario verification suites |
-
-### Module Interaction
-
-1. **`js/scheduler.js`** is UI-independent. Given `(processes, timeQuantum)`, it validates inputs, runs the deterministic tick-by-tick Round Robin loop, emits structured events and independent snapshots, computes metrics, and runs multi-quantum sensitivity comparisons.
-2. **`js/charts.js`** consumes comparison results from `analyzeQuantumSensitivity()` and renders five uniform native SVG bar charts with optimal and selected quantum highlights.
-3. **`js/app.js`** coordinates user input, invokes `scheduler.js` and `charts.js`, manages playback timers over precomputed snapshots, and updates all four views without duplicating scheduling logic.
-
----
-
-## How the Round Robin Algorithm Works
-
-- **Arrival Time (AT):** Time at which a process enters the system and becomes eligible for the Ready Queue.
-- **Burst Time (BT):** Total CPU execution time required by a process.
-- **Time Quantum (Q):** Fixed maximum CPU time slice allocated per dispatch.
-- **Ready Queue:** First-In, First-Out (FIFO) queue holding arrived processes waiting for the CPU.
-- **Preemption:** Interrupting a running process when its time quantum expires while remaining burst time is greater than zero.
-
-### Execution Steps & Deterministic Tie-Breaking
-
-1. At simulation start, processes with `AT = 0` enter the FIFO Ready Queue (ordered by Arrival Time, then Process ID).
-2. If the Ready Queue is empty and unfinished processes remain, the CPU records an `IDLE` interval until the next arrival.
-3. The process at the head of the Ready Queue is dispatched to the CPU and runs for up to `Q` ticks.
-4. At each tick where new processes arrive, those arrivals are appended to the Ready Queue **before** any preempted process is requeued.
-5. If remaining burst reaches `0`, the process moves to **Completed** immediately; otherwise, once `Q` ticks elapse, it is preempted and appended to the tail of the Ready Queue.
+1. Processes enter the FIFO ready queue according to their arrival time (ties broken by Process ID).
+2. The scheduler dispatches the process at the head of the ready queue to the CPU.
+3. The running process executes for at most one time quantum ($Q$).
+4. If its remaining burst reaches `0`, the process finishes and moves to the completed state.
+5. If remaining burst is still greater than `0` when the quantum expires, any processes arriving at that exact tick enqueue first, and the preempted process returns to the rear of the ready queue.
+6. The cycle repeats (recording idle time whenever the ready queue is empty while unarrived processes remain) until all processes complete.
 
 ```mermaid
 flowchart TD
-    A[Start Simulation] --> B[Enqueue Processes with AT = Current Time]
-    B --> C{All Processes Completed?}
-    C -- Yes --> D[Compute CT, TAT, WT, RT & Summary Metrics]
-    C -- No --> E{Ready Queue Empty?}
-    E -- Yes --> F[Record CPU IDLE & Advance Clock to Next Arrival]
-    F --> B
-    E -- No --> G[Dispatch Head Process from Ready Queue]
-    G --> H[Execute 1 Tick; Increment Quantum Used & Decrement Remaining Burst]
-    H --> I[Enqueue Any Processes Arriving at New Clock Time]
-    I --> J{Remaining Burst == 0?}
-    J -- Yes --> K[Mark Process Completed]
+    A["Process Arrives (AT = t)"] --> B["Enqueue at Rear of FIFO Ready Queue"]
+    B --> C{"Ready Queue Empty?"}
+    C -- Yes --> D["CPU Idle (Advance 1 Tick)"]
+    D --> A
+    C -- No --> E["Dispatch Head Process to CPU"]
+    E --> F["Execute for up to Time Quantum Q"]
+    F --> G{"Remaining Burst == 0?"}
+    G -- Yes --> H["Mark Process Completed (Compute CT, TAT, WT, RT)"]
+    G -- No --> I{"Quantum Expired?"}
+    I -- No --> F
+    I -- Yes --> J["Enqueue New Arrivals at Tick t"]
+    J --> K["Preempt & Requeue at Rear of Ready Queue"]
     K --> C
-    J -- No --> L{Quantum Used == Q?}
-    L -- Yes --> M[Preempt & Requeue Process at Tail]
-    M --> C
-    L -- No --> H
+    H --> L{"All Processes Completed?"}
+    L -- No --> C
+    L -- Yes --> M["Simulation Complete & Metrics Calculated"]
 ```
 
 ---
 
 ## Performance Metrics
 
-- **Completion Time (`CT`):** Timestamp when a process finishes execution.
-- **Turnaround Time (`TAT`):** `TAT = CT - AT`
-- **Waiting Time (`WT`):** `WT = TAT - BT`
-- **Response Time (`RT`):** `RT = First CPU Allocation Time - AT`
-- **Average Waiting Time:** `Average WT = Sum of WT / Number of processes`
-- **Average Turnaround Time:** `Average TAT = Sum of TAT / Number of processes`
-- **Average Response Time:** `Average RT = Sum of RT / Number of processes`
-- **CPU Utilization:** `CPU Utilization = (CPU Busy Time / Total Elapsed Time) × 100`
-- **Throughput:** `Throughput = Number of completed processes / Total Elapsed Time`
-- **Context Switches:** Counted only when the CPU switches from one process to a **different** process (excludes initial CPU dispatch, dispatch after an `IDLE` period, and re-dispatching the same process without another process running in between).
+All metrics are computed directly from the simulated schedule in `js/scheduler.js` (`calculateMetrics` and `runRoundRobin`).
+
+| Metric | Formula | Explanation |
+| :--- | :--- | :--- |
+| **Turnaround Time (TAT)** | $\text{CT} - \text{AT}$ | Total elapsed time from a process's arrival to its completion. |
+| **Waiting Time (WT)** | $\text{TAT} - \text{BT}$ | Total time a process spent waiting in the FIFO ready queue. |
+| **Response Time (RT)** | $\text{First Start Time} - \text{AT}$ | Delay from arrival until the process first receives the CPU. |
+| **Average Waiting Time** | $\dfrac{\sum \text{WT}}{n}$ | Mean queue waiting time across all $n$ processes. |
+| **Average Turnaround Time** | $\dfrac{\sum \text{TAT}}{n}$ | Mean total time spent in the system across all $n$ processes. |
+| **Average Response Time** | $\dfrac{\sum \text{RT}}{n}$ | Mean initial responsiveness delay across all $n$ processes. |
+| **CPU Utilization** | $\dfrac{\text{CPU Busy Time}}{\text{Total Elapsed Time}} \times 100\%$ | Percentage of elapsed time spent actively executing processes. |
+| **Throughput** | $\dfrac{n}{\text{Total Elapsed Time}}$ | Completed processes per unit of elapsed time (`proc/ms`). |
+| **Context Switches** | Count of process switches | Transitions from one process to a different process without an intervening idle gap. |
 
 ---
 
-## Installation and Setup
+## Technology Stack
 
-No package manager, bundler, or backend is required.
+| Technology | Role |
+| :--- | :--- |
+| **HTML5** | Semantic single-page multi-view markup (`Home`, `Introduction`, `Simulator`, `Analysis`) with accessible ARIA labels and live regions. |
+| **CSS3** | Custom-property design system inspired by a Dusty Rose (`#B66D7B`), Charcoal (`#49363C`), Soft Rose (`#DDA5AC`), and Off-white (`#F7F0EF`) palette, with Grid/Flexbox layouts and responsive media queries. |
+| **JavaScript (ES6+)** | Native ES modules implementing the decoupled scheduling engine, state/playback controller, DOM rendering, and standalone educational animations with zero framework dependencies. |
+| **SVG** | Handcrafted app icon, animated lifecycle diagram, live playback Gantt chart, and five interactive comparison charts rendered via `document.createElementNS`. |
+| **Node.js** | Test runner environment for the automated ES module verification scripts in `tests/` (not required to run the web app). |
 
-1. Clone the repository:
+---
+
+## Project Structure
+
+```text
+round-robin-simulator/
+├── index.html                        # Four-view application markup (Home, Intro, Simulator, Analysis)
+├── css/
+│   └── style.css                     # Design tokens, component styles, and responsive layouts
+├── js/
+│   ├── scheduler.js                  # Pure ES6+ Round Robin engine, metrics, & sensitivity analyzer
+│   ├── charts.js                     # Native SVG bar chart renderer for quantum comparisons
+│   ├── app.js                        # View routing, config, playback controller, & DOM integration
+│   └── educational-animations.js     # Standalone animations for Home and Introduction views
+├── assets/
+│   └── rr-scheduler-icon.svg         # Application favicon and brand mark
+├── screenshots/
+│   ├── home.png                      # Home view screenshot
+│   ├── introduction.png              # Introduction view screenshot
+│   ├── simulator.png                 # Simulator view screenshot
+│   └── analysis.png                  # Analysis view screenshot
+├── tests/
+│   ├── test_scheduler.mjs            # Core engine invariants, presets, & edge-case tests
+│   ├── test_quantum_analyzer.mjs     # Quantum sensitivity & tie-preservation tests
+│   ├── test_app_integration.mjs      # DOM integration, navigation, & stale-state tests
+│   └── test_step7_3_verification.mjs # Multi-scenario end-to-end verification across 5 SVG charts
+├── .gitattributes                    # Text/binary line-ending rules
+├── .gitignore                        # Ignored OS, editor, log, and temp files
+└── README.md                         # Project documentation
+```
+
+---
+
+## Getting Started
+
+Because the simulator uses native ES modules (`<script type="module">`), serve it over HTTP rather than opening `index.html` directly via `file://`.
+
+1. **Clone the repository:**
    ```bash
-   git clone <repository-url>
-   cd round-robin-simulator
+   git clone https://github.com/vinayak7-hub/Round_Robin.git
    ```
-2. Start a local static HTTP server:
+
+2. **Open the project folder:**
    ```bash
-   python -m http.server 8000
+   cd Round_Robin
    ```
-3. Open the application in your browser:
+
+3. **Start a local HTTP server:**
+   ```bash
+   python -m http.server 5500
+   ```
+   > **Note:** Python is only used here as a convenient local static server — the application itself has no Python dependency and can be served with any static file server (e.g., VS Code Live Server) or deployed directly to Netlify.
+
+4. **Open in your browser:**
    ```text
-   http://localhost:8000
+   http://localhost:5500
    ```
-
-> **Note:** Opening `index.html` directly via `file://` may fail to load ES modules (`js/app.js`, `js/scheduler.js`, `js/charts.js`) due to browser CORS restrictions. Always serve the directory over HTTP/HTTPS. The folder can also be deployed directly as a static site (for example, via Netlify drag-and-drop).
 
 ---
 
 ## Running Tests
 
-All automated tests run with **Node.js** (tested on Node.js v26.13.1) from the repository root:
+The automated test suite in `tests/` verifies scheduling invariants, quantum sensitivity calculations, UI integration, and SVG chart consistency without requiring any external packages or `npm install`.
+
+**Prerequisite:** Node.js with ES module and top-level `await` support (verified on Node.js `v26.13.1`).
+
+Run each script from the repository root:
 
 ```bash
 node tests/test_scheduler.mjs
@@ -179,62 +222,60 @@ node tests/test_app_integration.mjs
 node tests/test_step7_3_verification.mjs
 ```
 
-| Test Script | Purpose |
-|---|---|
-| `tests/test_scheduler.mjs` | Verifies Round Robin execution, FIFO tie-breaking, CPU idle intervals, metrics, Gantt segments, snapshots, and validation |
-| `tests/test_quantum_analyzer.mjs` | Verifies `analyzeQuantumSensitivity()` across `Q = 1..6` and `FCFS Equivalent`, tie preservation, and dynamic insights |
-| `tests/test_app_integration.mjs` | Verifies DOM integration, 4-tab navigation, presets, playback controls, and simulation-specific Analysis |
-| `tests/test_step7_3_verification.mjs` | Verifies all 6 workload scenarios, uniform 5-chart SVG layout, comparison table, and stale-analysis detection |
+| Test File | What It Verifies | Expected Output Indicator |
+| :--- | :--- | :--- |
+| `tests/test_scheduler.mjs` | All 4 presets, Gantt coverage, metric equations, snapshot independence, tie-breaking, and validation errors | JSON output with `"status": "ALL_TESTS_PASSED"` (exit code `0`) |
+| `tests/test_quantum_analyzer.mjs` | `Q = 1..6` and `FCFS Equivalent` accuracy, immutability, tie preservation, and invalid input rejection | JSON output with `"status": "QUANTUM_ANALYZER_ALL_PASSED"` (exit code `0`) |
+| `tests/test_app_integration.mjs` | 4-view navigation, Introduction content, CSS contrast rules, Gantt click highlighting, and stale-analysis refresh | `STEP7_2_ALL_VERIFIED` (exit code `0`) |
+| `tests/test_step7_3_verification.mjs` | 6 preset and custom scenarios verifying overview cards, tables, all 5 SVG charts, and `Apply to Simulator` | JSON output with `"status": "STEP7_3_SIX_SCENARIOS_PASSED"` (exit code `0`) |
 
 ---
 
-## Browser and Responsive Compatibility
+## Browser Compatibility
 
-Verified in headless **Google Chrome** (via Chrome DevTools Protocol) across all four views (`Home`, `Introduction`, `Simulator`, `Analysis`) with zero console errors, zero failed requests, and zero horizontal overflow at:
+Built on standard web platform APIs (`ES Modules`, `CSS Custom Properties`, `Grid`/`Flexbox`, `aspect-ratio`, inline `SVG`, `IntersectionObserver`, `MutationObserver`, and `matchMedia`), the application targets modern evergreen browsers:
 
-- **Desktop:** `1440 × 900`
-- **Laptop:** `1366 × 768`
-- **Tablet:** `768 × 1024`
-- **Mobile:** `390 × 844`
+- **Google Chrome** / **Microsoft Edge** (Chromium)
+- **Mozilla Firefox**
+- **Apple Safari**
 
-Compatible in principle with modern Chromium-based browsers, Firefox, and Safari supporting HTML5, CSS Grid/Flexbox, ES6 Modules, and inline SVG (other browsers were not directly executed during automated testing).
-
----
-
-## Design System
-
-The interface uses the **Dusty Rose + Charcoal** theme defined in `css/style.css`:
-
-| Purpose | Hex Code |
-|---|---|
-| Main Page Background | `#F7F0EF` |
-| Card & Panel Surface | `#FFFFFF` |
-| Primary Dark (Charcoal-Plum) | `#49363C` |
-| Main Accent (Dusty Rose) | `#B66D7B` |
-| Secondary Accent (Soft Rose) | `#DDA5AC` |
-| Main Text | `#31292C` |
+The stylesheet defines responsive breakpoints at `1200px`, `960px`, `720px`, `600px`, `480px`, and `380px`, adapting multi-column layouts, tables, Gantt tracks, and charts for smaller screens. Users with `prefers-reduced-motion: reduce` enabled automatically get paused/non-animated transitions.
 
 ---
 
-## Future Improvements
+## Project Learning Outcomes
 
-Possible future enhancements (not currently implemented):
+This project demonstrates practical application of:
 
-- Export simulation Gantt timelines and metric tables as CSV or PNG/SVG reports.
-- Side-by-side comparison mode with other CPU scheduling algorithms (FCFS, SJF, Priority).
-- Configurable context-switch overhead time (`CS > 0`) in simulation calculations.
+- **CPU Scheduling** — Translating Round Robin scheduling rules into deterministic tick-level logic.
+- **Preemptive Scheduling** — Handling time-slice expiration, interruption, and arrival/requeue tie-breaking.
+- **FIFO Queues** — Managing process arrival, dispatch from head, and requeueing at tail.
+- **Process Management** — Tracking lifecycle states (`Not Arrived`, `Ready`, `Running`, `Completed`), remaining burst times, and context switches.
+- **Performance Evaluation** — Computing standard OS metrics and empirically analyzing quantum-size trade-offs against FCFS.
+- **JavaScript-Based Simulation** — Structuring decoupled ES6+ simulation logic, immutable snapshots, native SVG rendering, and Node.js automated tests.
 
 ---
 
-## Author & Project Information
+## Future Enhancements
 
-- **Author:** `<Your Name>`
-- **GitHub:** `<https://github.com/your-username>`
-- **Course / Context:** `<Operating Systems Laboratory>`
-- **Date:** `<YYYY-MM-DD>`
+The following are potential ideas for future iterations (not currently implemented):
+
+- **Additional Scheduling Algorithms** — Side-by-side comparison with SJF, SRTF, and Priority Scheduling.
+- **Configurable Context-Switch Overhead** — Optionally factor a non-zero dispatch penalty into elapsed time and CPU utilization.
+- **Export & Shareable Results** — Download simulation tables, traces, or Gantt charts as CSV/SVG/JSON.
+- **Custom Quantum Range** — Allow analyzing user-defined quantum sets beyond `Q = 1..6` and `FCFS Equivalent`.
+- **Keyboard Playback Shortcuts** — Bind shortcuts such as `Space` (play/pause) and arrow keys (step forward/backward) in the Simulator.
+
+---
+
+## Author
+
+**Vinayak**
+
+GitHub: [https://github.com/vinayak7-hub](https://github.com/vinayak7-hub)
 
 ---
 
 ## License
 
-No `LICENSE` file is currently included in this repository. Add a `LICENSE` file (for example, MIT) before publishing if you intend to grant open-source usage rights.
+No license has been specified for this repository yet.
