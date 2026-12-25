@@ -269,12 +269,11 @@ The following are potential ideas for future iterations (not currently implement
 ---
 
 ## Author
+## Author
 
-**Vinayak**
-
-GitHub: [https://github.com/vinayak7-hub](https://github.com/vinayak7-hub)
-
----
+- **Author:** Vinayak Dombarakoppa
+- **GitHub:** [vinayak7-hub](https://github.com/vinayak7-hub)
+- **Course / Context:** Operating Systems Laboratory
 
 ## License
 
